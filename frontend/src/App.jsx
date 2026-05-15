@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { Search, GraduationCap, BookOpen, Calculator, Award, ChevronRight, User, FlaskConical, ClipboardList, PieChart } from 'lucide-react';
+import { Search, GraduationCap, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const API_BASE = 'http://localhost:5000/api';
@@ -10,7 +10,7 @@ function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState(null);
+  const [selectedSemester, setSelectedSemester] = useState(null);
 
   const fetchResults = async (e) => {
     e.preventDefault();
@@ -19,7 +19,7 @@ function App() {
     setLoading(true);
     setError('');
     setData(null);
-    setSelectedSubject(null);
+    setSelectedSemester(null);
 
     try {
       const response = await axios.get(`${API_BASE}/results/${usn.toUpperCase().trim()}`);
@@ -30,13 +30,6 @@ function App() {
       setLoading(false);
     }
   };
-
-  const totals = data ? {
-    theory: data.results.reduce((acc, curr) => acc + curr.theory_marks, 0),
-    lab: data.results.reduce((acc, curr) => acc + curr.lab_marks, 0),
-    overall: data.results.reduce((acc, curr) => acc + curr.final_total, 0),
-    count: data.results.length
-  } : null;
 
   return (
     <div className="app-container">
@@ -52,16 +45,15 @@ function App() {
       </header>
 
       <section style={{ maxWidth: '600px', margin: '0 auto 4rem' }}>
-        <form onSubmit={fetchResults} className="glass-card" style={{ display: 'flex', gap: '1rem', padding: '1.5rem' }}>
-          <div style={{ position: 'relative', flex: 1 }}>
-            <Search size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+        <form onSubmit={fetchResults} className="search-container glass-card">
+          <div className="search-input-wrapper">
+            <Search size={20} className="search-icon" />
             <input 
               type="text" 
               className="input-field" 
               placeholder="Enter USN (e.g. 1DS23IS129)" 
               value={usn}
               onChange={(e) => setUsn(e.target.value)}
-              style={{ paddingLeft: '3rem' }}
             />
           </div>
           <button type="submit" className="btn-primary" disabled={loading}>
@@ -98,92 +90,52 @@ function App() {
                     <p style={{ margin: 0, color: '#94a3b8' }}>USN: {data.student.usn}</p>
                   </div>
                 </div>
-                
-                <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-                  <div style={{ textAlign: 'center', padding: '0.5rem 1.5rem', background: 'rgba(255,255,255,0.03)', borderRadius: '1rem' }}>
-                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase' }}>Subject Total</p>
-                    <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#60a5fa' }}>{totals.theory}</p>
-                  </div>
-                  <div style={{ textAlign: 'center', padding: '0.5rem 1.5rem', background: 'rgba(255,255,255,0.03)', borderRadius: '1rem' }}>
-                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase' }}>Lab Total</p>
-                    <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#a78bfa' }}>{totals.lab}</p>
-                  </div>
-                  <div style={{ textAlign: 'center', padding: '0.5rem 1.5rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '1rem', border: '1px solid rgba(59, 130, 246, 0.2)' }}>
-                    <p style={{ margin: 0, color: '#3b82f6', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>Overall Total</p>
-                    <p style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, color: '#fff' }}>{totals.overall}</p>
-                  </div>
-                </div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-              {data.results.map((res, index) => (
-                <motion.div 
-                  key={index}
-                  whileHover={{ translateY: -5, background: 'rgba(59, 130, 246, 0.1)' }}
-                  className="glass-card" 
-                  style={{ padding: '1.5rem', cursor: 'pointer', transition: 'all 0.3s ease' }}
-                  onClick={() => setSelectedSubject(res)}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-                    <div style={{ background: 'rgba(255, 255, 255, 0.05)', padding: '0.6rem', borderRadius: '0.75rem' }}>
-                      <BookOpen size={20} color="#60a5fa" />
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff' }}>{res.final_total}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>TOTAL MARKS</div>
-                    </div>
-                  </div>
-                  <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', lineHeight: '1.4' }}>{res.subject_name}</h3>
-                  
-                  <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8' }}>THEORY</p>
-                      <p style={{ margin: 0, fontWeight: 600 }}>{res.theory_marks}</p>
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8' }}>LAB</p>
-                      <p style={{ margin: 0, fontWeight: 600 }}>{res.lab_marks}</p>
-                    </div>
-                    <div style={{ flex: 1, textAlign: 'right' }}>
-                      <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8' }}>GRADE</p>
-                      <p style={{ margin: 0, fontWeight: 700, color: res.final_total >= 40 ? '#10b981' : '#ef4444' }}>
-                        {res.final_total >= 45 ? 'S' : res.final_total >= 40 ? 'A' : 'B'}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+            {/* Semester Selection */}
+            <div className="glass-card" style={{ marginBottom: '2rem' }}>
+              <h3 style={{ marginTop: 0, marginBottom: '1.5rem', color: '#fff', fontSize: '1.2rem' }}>Select Semester</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '1rem' }}>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => (
+                  <button
+                    key={sem}
+                    onClick={() => setSelectedSemester(sem.toString())}
+                    className={`sem-btn ${selectedSemester === sem.toString() ? 'active' : ''}`}
+                  >
+                    Sem {sem}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {selectedSubject && (
-              <motion.div 
+            {/* Result Table */}
+            {selectedSemester && data.semesters[selectedSemester] && (
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="glass-card" 
-                style={{ marginTop: '3rem', position: 'relative', overflow: 'hidden' }}
+                className="table-container fade-in"
               >
-                <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', background: '#3b82f6' }}></div>
-                <h3 style={{ marginTop: 0, marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <PieChart size={24} color="#3b82f6" /> Detailed Performance: {selectedSubject.subject_name}
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '2rem' }}>
-                  <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '1rem' }}>
-                    <FlaskConical size={32} color="#a78bfa" style={{ marginBottom: '1rem' }} />
-                    <p style={{ color: '#94a3b8', margin: '0 0 0.5rem 0' }}>Theory Component</p>
-                    <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>{selectedSubject.theory_marks}</div>
-                  </div>
-                  <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '1rem' }}>
-                    <ClipboardList size={32} color="#60a5fa" style={{ marginBottom: '1rem' }} />
-                    <p style={{ color: '#94a3b8', margin: '0 0 0.5rem 0' }}>Lab Component</p>
-                    <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>{selectedSubject.lab_marks}</div>
-                  </div>
-                  <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '1rem' }}>
-                    <Award size={32} color="#fbbf24" style={{ marginBottom: '1rem' }} />
-                    <p style={{ color: '#94a3b8', margin: '0 0 0.5rem 0' }}>Final Evaluation</p>
-                    <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3b82f6' }}>{selectedSubject.final_total}</div>
-                  </div>
-                </div>
+                <table className="result-table">
+                  <thead>
+                    <tr>
+                      <th style={{width: '50%'}}>COURSE</th>
+                      <th>CREDITS REGISTERED</th>
+                      <th>GRADE</th>
+                      <th>GRADE POINTS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.semesters[selectedSemester].map((course, idx) => (
+                      <tr key={idx}>
+                        <td>{course.course}</td>
+                        <td style={{ textAlign: 'center' }}>{course.credits}</td>
+                        <td style={{ textAlign: 'center' }}>{course.grade}</td>
+                        <td style={{ textAlign: 'center' }}>{course.points}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </motion.div>
             )}
           </motion.div>

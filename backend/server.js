@@ -30,18 +30,12 @@ app.get('/api/results/:usn', (req, res) => {
         return res.status(404).json({ message: 'Student not found. Please try USN from your spreadsheet (e.g. 1DS23IS129)' });
     }
 
-    // Map JSON format to the format expected by the frontend
     const response = {
         student: {
             usn: usn,
             student_name: studentInfo.name
         },
-        results: studentInfo.results.map(r => ({
-            subject_name: r.subject,
-            theory_marks: r.theory,
-            lab_marks: r.lab,
-            final_total: r.total
-        }))
+        semesters: studentInfo.semesters
     };
 
     res.json(response);

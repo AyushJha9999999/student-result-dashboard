@@ -67,20 +67,44 @@ body {
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
 }
 
+.search-container {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  align-items: center;
+}
+
+.search-input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .input-field {
   background: rgba(15, 23, 42, 0.5);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem 0.75rem 3rem;
   color: white;
   font-size: 1rem;
   width: 100%;
   outline: none;
-  transition: border-color 0.3s;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .input-field:focus {
   border-color: var(--primary);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
 /* Animations */
@@ -91,4 +115,71 @@ body {
 
 .fade-in {
   animation: fadeIn 0.5s ease forwards;
+}
+
+/* Table Styles matching website aesthetic */
+.table-container {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 0;
+  overflow: hidden;
+  color: white;
+  margin-top: 1.5rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+}
+
+.result-table th, .result-table td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem;
+  text-align: center;
+}
+
+.result-table th {
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+}
+
+.result-table tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.result-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+/* Semester Buttons */
+.sem-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sem-btn:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: var(--primary);
+}
+
+.sem-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
 }
